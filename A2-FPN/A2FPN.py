@@ -4,10 +4,13 @@ import torch.nn.functional as F
 from torchvision import models
 from torch.nn import Module, Conv2d, Parameter, Softmax
 from collections import OrderedDict
+from contextlib import nullcontext
 
 
-def l2_norm(x):
-    return torch.einsum("bcn, bn->bcn", x, 1 / torch.norm(x, p=2, dim=-2))
+def l2_norm(x, eps=1e-6):
+    x = x.float()
+    norm = torch.norm(x, p=2, dim=-2).clamp_min(eps)
+    return torch.einsum("bcn, bn->bcn", x, 1.0 / norm)
 
 
 class ConvBnRelu(nn.Module):
@@ -48,26 +51,32 @@ class Attention(Module):
         self.value_conv = Conv2d(in_channels=in_places, out_channels=in_places, kernel_size=1)
 
     def forward(self, x):
-        # Apply the feature map to the queries and keys
-        batch_size, chnnels, width, height = x.shape
-        Q = self.query_conv(x).view(batch_size, -1, width * height)
-        K = self.key_conv(x).view(batch_size, -1, width * height)
-        V = self.value_conv(x).view(batch_size, -1, width * height)
+        # Run the attention math in fp32 to avoid half-precision overflow/underflow.
+        batch_size, channels, height, width = x.shape
+        autocast_ctx = torch.cuda.amp.autocast(enabled=False) if x.is_cuda else nullcontext()
+        with autocast_ctx:
+            x_float = x.float()
+            Q = self.query_conv(x_float).view(batch_size, -1, height * width)
+            K = self.key_conv(x_float).view(batch_size, -1, height * width)
+            V = self.value_conv(x_float).view(batch_size, -1, height * width)
 
-        Q = self.l2_norm(Q).permute(-3, -1, -2)
-        K = self.l2_norm(K)
+            Q = self.l2_norm(Q, eps=self.eps).permute(-3, -1, -2)
+            K = self.l2_norm(K, eps=self.eps)
 
-        tailor_sum = 1 / (width * height + torch.einsum("bnc, bc->bn", Q, torch.sum(K, dim=-1) + self.eps))
-        value_sum = torch.einsum("bcn->bc", V).unsqueeze(-1)
-        value_sum = value_sum.expand(-1, chnnels, width * height)
+            denom = height * width + torch.einsum("bnc, bc->bn", Q, torch.sum(K, dim=-1) + self.eps)
+            denom = denom.clamp_min(self.eps)
+            tailor_sum = 1.0 / denom
+            value_sum = torch.einsum("bcn->bc", V).unsqueeze(-1)
+            value_sum = value_sum.expand(-1, channels, height * width)
 
-        matrix = torch.einsum('bmn, bcn->bmc', K, V)
-        matrix_sum = value_sum + torch.einsum("bnm, bmc->bcn", Q, matrix)
+            matrix = torch.einsum('bmn, bcn->bmc', K, V)
+            matrix_sum = value_sum + torch.einsum("bnm, bmc->bcn", Q, matrix)
 
-        weight_value = torch.einsum("bcn, bn->bcn", matrix_sum, tailor_sum)
-        weight_value = weight_value.view(batch_size, chnnels, height, width)
+            weight_value = torch.einsum("bcn, bn->bcn", matrix_sum, tailor_sum)
+            weight_value = weight_value.view(batch_size, channels, height, width)
+            output = self.gamma.float() * weight_value
 
-        return (self.gamma * weight_value).contiguous()
+        return output.to(dtype=x.dtype).contiguous()
 
 
 class AttentionAggregationModule(nn.Module):
