@@ -1,0 +1,4 @@
+checkpoint_tag,split,use_tta,loss,oa,mean_f1_5cls,mean_iou_5cls,mean_f1_6cls,mean_iou_6cls,checkpoint_path
+best_global,test,True,0.288826,0.913033,0.860843,0.771203,0.879264,0.800058,/root/autodl-tmp/SEG/A2FPN_BGADR/runs/WarmStartOnly_LR3e6_Plus15/checkpoints/best_global.ckpt
+best_buildmix,test,True,0.289229,0.913341,0.861693,0.772017,0.880022,0.800830,/root/autodl-tmp/SEG/A2FPN_BGADR/runs/WarmStartOnly_LR3e6_Plus15/checkpoints/best_buildmix.ckpt
+last,test,True,0.290271,0.913641,0.861808,0.772396,0.880050,0.801019,/root/autodl-tmp/SEG/A2FPN_BGADR/runs/WarmStartOnly_LR3e6_Plus15/checkpoints/last.ckpt
