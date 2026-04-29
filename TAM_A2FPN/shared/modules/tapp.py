@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from contextlib import nullcontext
 from typing import Iterable
 
 import torch
@@ -49,39 +50,44 @@ class ThresholdAttentionMechanism(nn.Module):
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         batch_size, channels, height, width = x.shape
         num_positions = height * width
+        autocast_ctx = torch.cuda.amp.autocast(enabled=False) if x.is_cuda else nullcontext()
 
-        features = x.reshape(batch_size, channels, num_positions)
-        min_per_channel = features.amin(dim=-1, keepdim=True)
-        max_per_channel = features.amax(dim=-1, keepdim=True)
-        value_span = (max_per_channel - min_per_channel).clamp_min(1e-6)
+        with autocast_ctx:
+            x_float = x.float()
+            features = x_float.reshape(batch_size, channels, num_positions)
+            min_per_channel = features.amin(dim=-1, keepdim=True)
+            max_per_channel = features.amax(dim=-1, keepdim=True)
+            value_span = (max_per_channel - min_per_channel).clamp_min(1e-6)
 
-        level_index = torch.arange(
-            1,
-            self.num_levels + 1,
-            device=x.device,
-            dtype=x.dtype,
-        ).view(1, 1, self.num_levels)
-        threshold_features = (
-            value_span / (2.0 * self.num_levels) * (2.0 * level_index - 1.0)
-            + min_per_channel
-        ).transpose(1, 2)
+            level_index = torch.arange(
+                1,
+                self.num_levels + 1,
+                device=x.device,
+                dtype=x_float.dtype,
+            ).view(1, 1, self.num_levels)
+            threshold_features = (
+                value_span / (2.0 * self.num_levels) * (2.0 * level_index - 1.0)
+                + min_per_channel
+            ).transpose(1, 2)
 
-        query = self.query(threshold_features)
-        key = self.key(threshold_features)
-        value = self.value(threshold_features)
+            query = self.query(threshold_features)
+            key = self.key(threshold_features)
+            value = self.value(threshold_features)
 
-        attention = torch.matmul(query, key.transpose(-1, -2))
-        attention = torch.softmax(attention, dim=-1)
-        attended_levels = torch.matmul(attention, value)
+            attention = torch.matmul(query, key.transpose(-1, -2))
+            attention = torch.softmax(attention, dim=-1)
+            attended_levels = torch.matmul(attention, value)
 
-        positions = torch.floor(
-            (features - min_per_channel) / value_span * self.num_levels
-        ).long()
-        positions = positions.clamp_(0, self.num_levels - 1)
+            positions = torch.floor(
+                (features - min_per_channel) / value_span * self.num_levels
+            ).long()
+            positions = positions.clamp_(0, self.num_levels - 1)
 
-        attended_levels_t = attended_levels.transpose(1, 2)
-        restored = torch.gather(attended_levels_t, dim=2, index=positions)
-        return restored.reshape(batch_size, channels, height, width)
+            attended_levels_t = attended_levels.transpose(1, 2)
+            restored = torch.gather(attended_levels_t, dim=2, index=positions)
+            output = restored.reshape(batch_size, channels, height, width)
+
+        return output.to(dtype=x.dtype)
 
 
 class _FactorizedDilatedDepthwiseBranch(nn.Module):

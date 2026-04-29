@@ -1,6 +1,6 @@
 # A2FPN-BGADR Runs Inventory
 
-Updated: 2026-04-27
+Updated: 2026-04-28
 
 This directory collects the BGADR model code, configs, and related experiment runs.
 
@@ -16,7 +16,7 @@ A2FPN_BGADR/
   figures/                  # main BGADR full run curves
   reports/                  # reports and run inventory
   runs/
-    LR3e6_Plus15/           # BGADR low-lr continuation attempt; only console log found
+    LR3e6_Plus15/           # BGADR low-lr continuation target run
     NoEdge/                 # BGADR without edge auxiliary loss
     Tversky08/              # BGADR with stronger recall-oriented Tversky setting
     WarmStartOnly/          # baseline warm-start training control
@@ -35,7 +35,7 @@ The old top-level run paths have been removed. Use the `runs/` paths directly.
 | Tversky08 | `/root/autodl-tmp/SEG/A2FPN_BGADR/runs/Tversky08` | trained, not final-tested | Stronger recall-oriented Tversky setting |
 | WarmStartOnly | `/root/autodl-tmp/SEG/A2FPN_BGADR/runs/WarmStartOnly` | completed and tested | Training-strategy control, not structural innovation |
 | WarmStartOnly LR3e-6 Plus15 | `/root/autodl-tmp/SEG/A2FPN_BGADR/runs/WarmStartOnly_LR3e6_Plus15` | completed and tested | Best overall metrics, but baseline-only optimization control |
-| BGADR LR3e-6 Plus15 | `/root/autodl-tmp/SEG/A2FPN_BGADR/runs/LR3e6_Plus15` | incomplete/console-log only | Intended BGADR continuation; no test metrics found |
+| BGADR LR3e-6 Plus15 | `/root/autodl-tmp/SEG/A2FPN_BGADR/runs/LR3e6_Plus15` | retry scheduled | Structure-preserving continuation from BGADR `best_buildmix`; previous CPU attempt failed before producing metrics |
 
 ## Tested Results
 
@@ -55,3 +55,24 @@ The old top-level run paths have been removed. Use the `runs/` paths directly.
 - Use `NoEdge` and `Tversky08` as planned ablations after final evaluation is completed.
 - Do not use `WarmStartOnly` as the main innovation model. It is a training-strategy control.
 - If the final thesis needs "structure + optimization" as the main line, the next most relevant experiment is a completed and tested `BGADR LR3e-6 Plus15` continuation, because that optimizes the proposed structure rather than only the baseline.
+
+## Next Run Protocol
+
+The next run should use:
+
+```text
+config:     /root/autodl-tmp/SEG/A2FPN_BGADR/configs/potsdam_a2fpn_bgadr_lr3e6_plus15_1024_overlap768.py
+resume:     /root/autodl-tmp/SEG/A2FPN_BGADR/checkpoints/best_buildmix.ckpt
+output:     /root/autodl-tmp/SEG/A2FPN_BGADR/runs/LR3e6_Plus15
+log file:   /root/autodl-tmp/SEG/A2FPN_BGADR/runs/LR3e6_Plus15/logs/train_console_retry_cuda.log
+```
+
+This run keeps the proposed BGADR structure active:
+
+- C2/C3 detail branch
+- CBAM residual attention
+- building auxiliary supervision
+- edge auxiliary supervision
+- gated residual injection into P2
+
+It is therefore different from `WarmStartOnly`, which is only a baseline training-strategy control.

@@ -118,8 +118,8 @@ def resolve_mask_path(raw_root, tile_id):
 
 
 def prepare_split(split_name, tile_ids, config, force, write_csv_rows):
-    images_dir = config.processed_data_root / split_name / "images_512"
-    masks_dir = config.processed_data_root / split_name / "masks_512"
+    images_dir = config.processed_data_root / split_name / f"images_{config.patch_size}"
+    masks_dir = config.processed_data_root / split_name / f"masks_{config.patch_size}"
     images_dir.mkdir(parents=True, exist_ok=True)
     masks_dir.mkdir(parents=True, exist_ok=True)
 

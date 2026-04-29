@@ -89,6 +89,7 @@ def build_model(config):
                 + ", ".join(str(path) for path in candidate_checkpoints),
                 flush=True,
             )
+    _apply_freeze_policy(model, config)
     return model
 
 
@@ -97,6 +98,36 @@ def _is_new_parameter(name):
         name.startswith("bgadr_branch.")
         or name in {"alpha", "gamma_att", "gamma_edge", "build_beta"}
     )
+
+
+def _apply_freeze_policy(model, config):
+    if not getattr(config, "freeze_baseline_params", False):
+        return
+
+    trainable_count = 0
+    frozen_count = 0
+    for name, parameter in model.named_parameters():
+        if _is_new_parameter(name):
+            parameter.requires_grad = True
+            trainable_count += parameter.numel()
+        else:
+            parameter.requires_grad = False
+            frozen_count += parameter.numel()
+
+    print(
+        "[Freeze] baseline params frozen; "
+        f"trainable_new_params={trainable_count:,} frozen_params={frozen_count:,}",
+        flush=True,
+    )
+
+
+def _set_frozen_modules_eval(model, config):
+    if not getattr(config, "freeze_baseline_params", False):
+        return
+    for module in model.modules():
+        local_params = list(module.parameters(recurse=False))
+        if local_params and all(not parameter.requires_grad for parameter in local_params):
+            module.eval()
 
 
 def _build_optimizer(model, config):
@@ -235,6 +266,8 @@ def _run_epoch(
     skipped_batch_count = 0
 
     model.train(mode=is_train)
+    if is_train:
+        _set_frozen_modules_eval(model, config)
     total_batches = len(loader)
     for batch_index, batch in enumerate(loader, start=1):
         images = batch["image"].to(device, non_blocking=True)

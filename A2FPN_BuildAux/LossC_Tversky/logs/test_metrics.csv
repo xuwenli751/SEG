@@ -1,0 +1,4 @@
+checkpoint_tag,split,use_tta,loss,oa,mean_f1_5cls,mean_iou_5cls,mean_f1_6cls,mean_iou_6cls,checkpoint_path
+best_global,test,True,0.273788,0.906339,0.848989,0.754663,0.868629,0.784851,/root/autodl-tmp/SEG/A2FPN_BuildAux/LossC_Tversky/checkpoints/best_global.ckpt
+best_buildmix,test,True,0.273788,0.906339,0.848989,0.754663,0.868629,0.784851,/root/autodl-tmp/SEG/A2FPN_BuildAux/LossC_Tversky/checkpoints/best_buildmix.ckpt
+last,test,True,0.304447,0.909717,0.854537,0.763197,0.873255,0.791966,/root/autodl-tmp/SEG/A2FPN_BuildAux/LossC_Tversky/checkpoints/last.ckpt

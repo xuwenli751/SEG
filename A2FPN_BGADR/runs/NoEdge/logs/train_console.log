@@ -1,0 +1,356 @@
+[Setup] device=cuda experiment=a2fpn_bgadr_noedge_r34_tta_1024_overlap768 epochs=30 batch(train/val/test)=8/8/8 lr=0.0001 optimizer=Adam amp=True scheduler=Constant
+[WarmStart] primary checkpoint missing, using fallback: /root/autodl-tmp/SEG/A2FPN_Potsdam_R34/continuations/from_best_e075_lr3em05_plus30/checkpoints/best.ckpt
+[WarmStart] loaded=478 skipped=0 checkpoint=/root/autodl-tmp/SEG/A2FPN_Potsdam_R34/continuations/from_best_e075_lr3em05_plus30/checkpoints/best.ckpt
+[Data] train_batches=176 val_batches=5 train_samples=1408 val_samples=36
+[Epoch 1] starting
+[Epoch 1][train] batch 1/176 loss=0.2894 batch_size=8
+[Epoch 1][train] batch 10/176 loss=0.3630 batch_size=8
+[Epoch 1][train] batch 20/176 loss=0.3422 batch_size=8
+[Epoch 1][train] batch 30/176 loss=0.3079 batch_size=8
+[Epoch 1][train] batch 40/176 loss=0.3851 batch_size=8
+[Epoch 1][train] batch 50/176 loss=0.2848 batch_size=8
+[Epoch 1][train] batch 60/176 loss=0.3622 batch_size=8
+[Epoch 1][train] batch 70/176 loss=0.3460 batch_size=8
+[Epoch 1][train] batch 80/176 loss=0.3222 batch_size=8
+[Epoch 1][train] batch 90/176 loss=0.2852 batch_size=8
+[Epoch 1][train] batch 100/176 loss=0.2654 batch_size=8
+[Epoch 1][train] batch 110/176 loss=0.3269 batch_size=8
+[Epoch 1][train] batch 120/176 loss=0.2505 batch_size=8
+[Epoch 1][train] batch 130/176 loss=0.3066 batch_size=8
+[Epoch 1][train] batch 140/176 loss=0.3193 batch_size=8
+[Epoch 1][train] batch 150/176 loss=0.2895 batch_size=8
+[Epoch 1][train] batch 160/176 loss=0.3073 batch_size=8
+[Epoch 1][train] batch 170/176 loss=0.3748 batch_size=8
+[Epoch 1][train] batch 176/176 loss=0.3751 batch_size=8
+[Epoch 1][val] batch 1/5 loss=0.2473 batch_size=8
+[Epoch 1][val] batch 5/5 loss=0.3848 batch_size=4
+[Epoch 1] train_loss=0.3193 val_loss=0.3812 train_f1_5cls=0.9204 val_f1_5cls=0.8673 val_building_f1=0.7858 val_buildmix=0.8266 train_iou_5cls=0.8551 val_iou_5cls=0.7707 val_oa=0.8873 train_skipped=0 val_skipped=0
+[Epoch 1] updated best checkpoint: val_mean_f1_5cls=0.8673
+[Epoch 1] updated best checkpoint: buildmix_score=0.8266
+[Epoch 1] finished lr_next=0.00001000
+[Epoch 2] starting
+[Epoch 2][train] batch 1/176 loss=0.3058 batch_size=8
+[Epoch 2][train] batch 10/176 loss=0.3122 batch_size=8
+[Epoch 2][train] batch 20/176 loss=0.3119 batch_size=8
+[Epoch 2][train] batch 30/176 loss=0.3870 batch_size=8
+[Epoch 2][train] batch 40/176 loss=0.3111 batch_size=8
+[Epoch 2][train] batch 50/176 loss=0.2153 batch_size=8
+[Epoch 2][train] batch 60/176 loss=0.3089 batch_size=8
+[Epoch 2][train] batch 70/176 loss=0.3526 batch_size=8
+[Epoch 2][train] batch 80/176 loss=0.3215 batch_size=8
+[Epoch 2][train] batch 90/176 loss=0.3253 batch_size=8
+[Epoch 2][train] batch 100/176 loss=0.2674 batch_size=8
+[Epoch 2][train] batch 110/176 loss=0.3205 batch_size=8
+[Epoch 2][train] batch 120/176 loss=0.3942 batch_size=8
+[Epoch 2][train] batch 130/176 loss=0.2779 batch_size=8
+[Epoch 2][train] batch 140/176 loss=0.2958 batch_size=8
+[Epoch 2][train] batch 150/176 loss=0.2200 batch_size=8
+[Epoch 2][train] batch 160/176 loss=0.2962 batch_size=8
+[Epoch 2][train] batch 170/176 loss=0.3266 batch_size=8
+[Epoch 2][train] batch 176/176 loss=0.3561 batch_size=8
+[Epoch 2][val] batch 1/5 loss=0.2284 batch_size=8
+[Epoch 2][val] batch 5/5 loss=0.3810 batch_size=4
+[Epoch 2] train_loss=0.3121 val_loss=0.3682 train_f1_5cls=0.9228 val_f1_5cls=0.8713 val_building_f1=0.7877 val_buildmix=0.8295 train_iou_5cls=0.8587 val_iou_5cls=0.7768 val_oa=0.8903 train_skipped=0 val_skipped=0
+[Epoch 2] updated best checkpoint: val_mean_f1_5cls=0.8713
+[Epoch 2] updated best checkpoint: buildmix_score=0.8295
+[Epoch 2] finished lr_next=0.00001000
+[Epoch 3] starting
+[Epoch 3][train] batch 1/176 loss=0.2966 batch_size=8
+[Epoch 3][train] batch 10/176 loss=0.3310 batch_size=8
+[Epoch 3][train] batch 20/176 loss=0.1987 batch_size=8
+[Epoch 3][train] batch 30/176 loss=0.3014 batch_size=8
+[Epoch 3][train] batch 40/176 loss=0.3019 batch_size=8
+[Epoch 3][train] batch 50/176 loss=0.2966 batch_size=8
+[Epoch 3][train] batch 60/176 loss=0.2485 batch_size=8
+[Epoch 3][train] batch 70/176 loss=0.2887 batch_size=8
+[Epoch 3][train] batch 80/176 loss=0.2171 batch_size=8
+[Epoch 3][train] batch 90/176 loss=0.3488 batch_size=8
+[Epoch 3][train] batch 100/176 loss=0.2853 batch_size=8
+[Epoch 3][train] batch 110/176 loss=0.3099 batch_size=8
+[Epoch 3][train] batch 120/176 loss=0.2862 batch_size=8
+[Epoch 3][train] batch 130/176 loss=0.2612 batch_size=8
+[Epoch 3][train] batch 140/176 loss=0.2797 batch_size=8
+[Epoch 3][train] batch 150/176 loss=0.3400 batch_size=8
+[Epoch 3][train] batch 160/176 loss=0.3183 batch_size=8
+[Epoch 3][train] batch 170/176 loss=0.2244 batch_size=8
+[Epoch 3][train] batch 176/176 loss=0.2586 batch_size=8
+[Epoch 3][val] batch 1/5 loss=0.2560 batch_size=8
+[Epoch 3][val] batch 5/5 loss=0.3994 batch_size=4
+[Epoch 3] train_loss=0.3032 val_loss=0.3769 train_f1_5cls=0.9241 val_f1_5cls=0.8673 val_building_f1=0.7841 val_buildmix=0.8257 train_iou_5cls=0.8611 val_iou_5cls=0.7707 val_oa=0.8874 train_skipped=0 val_skipped=0
+[Epoch 3] finished lr_next=0.00001000
+[Epoch 4] starting
+[Epoch 4][train] batch 1/176 loss=0.2357 batch_size=8
+[Epoch 4][train] batch 10/176 loss=0.3568 batch_size=8
+[Epoch 4][train] batch 20/176 loss=0.2611 batch_size=8
+[Epoch 4][train] batch 30/176 loss=0.2940 batch_size=8
+[Epoch 4][train] batch 40/176 loss=0.3413 batch_size=8
+[Epoch 4][train] batch 50/176 loss=0.2804 batch_size=8
+[Epoch 4][train] batch 60/176 loss=0.3313 batch_size=8
+[Epoch 4][train] batch 70/176 loss=0.3120 batch_size=8
+[Epoch 4][train] batch 80/176 loss=0.3066 batch_size=8
+[Epoch 4][train] batch 90/176 loss=0.2898 batch_size=8
+[Epoch 4][train] batch 100/176 loss=0.3447 batch_size=8
+[Epoch 4][train] batch 110/176 loss=0.2278 batch_size=8
+[Epoch 4][train] batch 120/176 loss=0.3108 batch_size=8
+[Epoch 4][train] batch 130/176 loss=0.3341 batch_size=8
+[Epoch 4][train] batch 140/176 loss=0.3774 batch_size=8
+[Epoch 4][train] batch 150/176 loss=0.3363 batch_size=8
+[Epoch 4][train] batch 160/176 loss=0.2786 batch_size=8
+[Epoch 4][train] batch 170/176 loss=0.4919 batch_size=8
+[Epoch 4][train] batch 176/176 loss=0.3050 batch_size=8
+[Epoch 4][val] batch 1/5 loss=0.2282 batch_size=8
+[Epoch 4][val] batch 5/5 loss=0.3821 batch_size=4
+[Epoch 4] train_loss=0.3005 val_loss=0.3856 train_f1_5cls=0.9241 val_f1_5cls=0.8685 val_building_f1=0.7797 val_buildmix=0.8241 train_iou_5cls=0.8609 val_iou_5cls=0.7727 val_oa=0.8875 train_skipped=0 val_skipped=0
+[Epoch 4] finished lr_next=0.00001000
+[Epoch 5] starting
+[Epoch 5][train] batch 1/176 loss=0.1996 batch_size=8
+[Epoch 5][train] batch 10/176 loss=0.2995 batch_size=8
+[Epoch 5][train] batch 20/176 loss=0.3097 batch_size=8
+[Epoch 5][train] batch 30/176 loss=0.2910 batch_size=8
+[Epoch 5][train] batch 40/176 loss=0.2864 batch_size=8
+[Epoch 5][train] batch 50/176 loss=0.2540 batch_size=8
+[Epoch 5][train] batch 60/176 loss=0.3078 batch_size=8
+[Epoch 5][train] batch 70/176 loss=0.3258 batch_size=8
+[Epoch 5][train] batch 80/176 loss=0.3871 batch_size=8
+[Epoch 5][train] batch 90/176 loss=0.2991 batch_size=8
+[Epoch 5][train] batch 100/176 loss=0.3038 batch_size=8
+[Epoch 5][train] batch 110/176 loss=0.2864 batch_size=8
+[Epoch 5][train] batch 120/176 loss=0.2824 batch_size=8
+[Epoch 5][train] batch 130/176 loss=0.3102 batch_size=8
+[Epoch 5][train] batch 140/176 loss=0.2604 batch_size=8
+[Epoch 5][train] batch 150/176 loss=0.3146 batch_size=8
+[Epoch 5][train] batch 160/176 loss=0.2614 batch_size=8
+[Epoch 5][train] batch 170/176 loss=0.1375 batch_size=8
+[Epoch 5][train] batch 176/176 loss=0.3132 batch_size=8
+[Epoch 5][val] batch 1/5 loss=0.2190 batch_size=8
+[Epoch 5][val] batch 5/5 loss=0.3911 batch_size=4
+[Epoch 5] train_loss=0.2964 val_loss=0.3872 train_f1_5cls=0.9239 val_f1_5cls=0.8694 val_building_f1=0.7841 val_buildmix=0.8268 train_iou_5cls=0.8605 val_iou_5cls=0.7739 val_oa=0.8879 train_skipped=0 val_skipped=0
+[Epoch 5] finished lr_next=0.00001000
+[Epoch 6] starting
+[Epoch 6][train] batch 1/176 loss=0.3003 batch_size=8
+[Epoch 6][train] batch 10/176 loss=0.3411 batch_size=8
+[Epoch 6][train] batch 20/176 loss=0.3074 batch_size=8
+[Epoch 6][train] batch 30/176 loss=0.3138 batch_size=8
+[Epoch 6][train] batch 40/176 loss=0.2311 batch_size=8
+[Epoch 6][train] batch 50/176 loss=0.1920 batch_size=8
+[Epoch 6][train] batch 60/176 loss=0.2498 batch_size=8
+[Epoch 6][train] batch 70/176 loss=0.3142 batch_size=8
+[Epoch 6][train] batch 80/176 loss=0.2095 batch_size=8
+[Epoch 6][train] batch 90/176 loss=0.3210 batch_size=8
+[Epoch 6][train] batch 100/176 loss=0.2642 batch_size=8
+[Epoch 6][train] batch 110/176 loss=0.2764 batch_size=8
+[Epoch 6][train] batch 120/176 loss=0.3719 batch_size=8
+[Epoch 6][train] batch 130/176 loss=0.3300 batch_size=8
+[Epoch 6][train] batch 140/176 loss=0.3197 batch_size=8
+[Epoch 6][train] batch 150/176 loss=0.2785 batch_size=8
+[Epoch 6][train] batch 160/176 loss=0.2433 batch_size=8
+[Epoch 6][train] batch 170/176 loss=0.3225 batch_size=8
+[Epoch 6][train] batch 176/176 loss=0.2911 batch_size=8
+[Epoch 6][val] batch 1/5 loss=0.2060 batch_size=8
+[Epoch 6][val] batch 5/5 loss=0.3931 batch_size=4
+[Epoch 6] train_loss=0.2927 val_loss=0.3739 train_f1_5cls=0.9241 val_f1_5cls=0.8702 val_building_f1=0.7833 val_buildmix=0.8268 train_iou_5cls=0.8611 val_iou_5cls=0.7750 val_oa=0.8891 train_skipped=0 val_skipped=0
+[Epoch 6] finished lr_next=0.00001000
+[Epoch 7] starting
+[Epoch 7][train] batch 1/176 loss=0.3000 batch_size=8
+[Epoch 7][train] batch 10/176 loss=0.3282 batch_size=8
+[Epoch 7][train] batch 20/176 loss=0.2338 batch_size=8
+[Epoch 7][train] batch 30/176 loss=0.2802 batch_size=8
+[Epoch 7][train] batch 40/176 loss=0.2506 batch_size=8
+[Epoch 7][train] batch 50/176 loss=0.2373 batch_size=8
+[Epoch 7][train] batch 60/176 loss=0.3553 batch_size=8
+[Epoch 7][train] batch 70/176 loss=0.3117 batch_size=8
+[Epoch 7][train] batch 80/176 loss=0.3173 batch_size=8
+[Epoch 7][train] batch 90/176 loss=0.3102 batch_size=8
+[Epoch 7][train] batch 100/176 loss=0.3213 batch_size=8
+[Epoch 7][train] batch 110/176 loss=0.3610 batch_size=8
+[Epoch 7][train] batch 120/176 loss=0.2669 batch_size=8
+[Epoch 7][train] batch 130/176 loss=0.2559 batch_size=8
+[Epoch 7][train] batch 140/176 loss=0.2989 batch_size=8
+[Epoch 7][train] batch 150/176 loss=0.3374 batch_size=8
+[Epoch 7][train] batch 160/176 loss=0.2528 batch_size=8
+[Epoch 7][train] batch 170/176 loss=0.2940 batch_size=8
+[Epoch 7][train] batch 176/176 loss=0.3087 batch_size=8
+[Epoch 7][val] batch 1/5 loss=0.2213 batch_size=8
+[Epoch 7][val] batch 5/5 loss=0.3913 batch_size=4
+[Epoch 7] train_loss=0.2847 val_loss=0.3666 train_f1_5cls=0.9266 val_f1_5cls=0.8708 val_building_f1=0.7854 val_buildmix=0.8281 train_iou_5cls=0.8651 val_iou_5cls=0.7759 val_oa=0.8897 train_skipped=0 val_skipped=0
+[Epoch 7] finished lr_next=0.00001000
+[Epoch 8] starting
+[Epoch 8][train] batch 1/176 loss=0.2692 batch_size=8
+[Epoch 8][train] batch 10/176 loss=0.2772 batch_size=8
+[Epoch 8][train] batch 20/176 loss=0.2610 batch_size=8
+[Epoch 8][train] batch 30/176 loss=0.2719 batch_size=8
+[Epoch 8][train] batch 40/176 loss=0.3303 batch_size=8
+[Epoch 8][train] batch 50/176 loss=0.1994 batch_size=8
+[Epoch 8][train] batch 60/176 loss=0.2824 batch_size=8
+[Epoch 8][train] batch 70/176 loss=0.2768 batch_size=8
+[Epoch 8][train] batch 80/176 loss=0.2534 batch_size=8
+[Epoch 8][train] batch 90/176 loss=0.2239 batch_size=8
+[Epoch 8][train] batch 100/176 loss=0.3497 batch_size=8
+[Epoch 8][train] batch 110/176 loss=0.2475 batch_size=8
+[Epoch 8][train] batch 120/176 loss=0.2824 batch_size=8
+[Epoch 8][train] batch 130/176 loss=0.2908 batch_size=8
+[Epoch 8][train] batch 140/176 loss=0.2953 batch_size=8
+[Epoch 8][train] batch 150/176 loss=0.2791 batch_size=8
+[Epoch 8][train] batch 160/176 loss=0.2713 batch_size=8
+[Epoch 8][train] batch 170/176 loss=0.2854 batch_size=8
+[Epoch 8][train] batch 176/176 loss=0.2667 batch_size=8
+[Epoch 8][val] batch 1/5 loss=0.2312 batch_size=8
+[Epoch 8][val] batch 5/5 loss=0.3916 batch_size=4
+[Epoch 8] train_loss=0.2796 val_loss=0.3955 train_f1_5cls=0.9249 val_f1_5cls=0.8660 val_building_f1=0.7776 val_buildmix=0.8218 train_iou_5cls=0.8623 val_iou_5cls=0.7688 val_oa=0.8845 train_skipped=0 val_skipped=0
+[Epoch 8] finished lr_next=0.00001000
+[Epoch 9] starting
+[Epoch 9][train] batch 1/176 loss=0.2333 batch_size=8
+[Epoch 9][train] batch 10/176 loss=0.2925 batch_size=8
+[Epoch 9][train] batch 20/176 loss=0.3074 batch_size=8
+[Epoch 9][train] batch 30/176 loss=0.2191 batch_size=8
+[Epoch 9][train] batch 40/176 loss=0.2063 batch_size=8
+[Epoch 9][train] batch 50/176 loss=0.2857 batch_size=8
+[Epoch 9][train] batch 60/176 loss=0.3143 batch_size=8
+[Epoch 9][train] batch 70/176 loss=0.2593 batch_size=8
+[Epoch 9][train] batch 80/176 loss=0.3470 batch_size=8
+[Epoch 9][train] batch 90/176 loss=0.3151 batch_size=8
+[Epoch 9][train] batch 100/176 loss=0.3180 batch_size=8
+[Epoch 9][train] batch 110/176 loss=0.2972 batch_size=8
+[Epoch 9][train] batch 120/176 loss=0.2983 batch_size=8
+[Epoch 9][train] batch 130/176 loss=0.3033 batch_size=8
+[Epoch 9][train] batch 140/176 loss=0.3149 batch_size=8
+[Epoch 9][train] batch 150/176 loss=0.2474 batch_size=8
+[Epoch 9][train] batch 160/176 loss=0.2648 batch_size=8
+[Epoch 9][train] batch 170/176 loss=0.2511 batch_size=8
+[Epoch 9][train] batch 176/176 loss=0.2685 batch_size=8
+[Epoch 9][val] batch 1/5 loss=0.2149 batch_size=8
+[Epoch 9][val] batch 5/5 loss=0.3672 batch_size=4
+[Epoch 9] train_loss=0.2831 val_loss=0.3494 train_f1_5cls=0.9233 val_f1_5cls=0.8732 val_building_f1=0.7896 val_buildmix=0.8314 train_iou_5cls=0.8597 val_iou_5cls=0.7796 val_oa=0.8934 train_skipped=0 val_skipped=0
+[Epoch 9] updated best checkpoint: val_mean_f1_5cls=0.8732
+[Epoch 9] updated best checkpoint: buildmix_score=0.8314
+[Epoch 9] finished lr_next=0.00001000
+[Epoch 10] starting
+[Epoch 10][train] batch 1/176 loss=0.3690 batch_size=8
+[Epoch 10][train] batch 10/176 loss=0.1834 batch_size=8
+[Epoch 10][train] batch 20/176 loss=0.2762 batch_size=8
+[Epoch 10][train] batch 30/176 loss=0.2185 batch_size=8
+[Epoch 10][train] batch 40/176 loss=0.3132 batch_size=8
+[Epoch 10][train] batch 50/176 loss=0.2783 batch_size=8
+[Epoch 10][train] batch 60/176 loss=0.2869 batch_size=8
+[Epoch 10][train] batch 70/176 loss=0.2213 batch_size=8
+[Epoch 10][train] batch 80/176 loss=0.3003 batch_size=8
+[Epoch 10][train] batch 90/176 loss=0.2336 batch_size=8
+[Epoch 10][train] batch 100/176 loss=0.3078 batch_size=8
+[Epoch 10][train] batch 110/176 loss=0.2926 batch_size=8
+[Epoch 10][train] batch 120/176 loss=0.3137 batch_size=8
+[Epoch 10][train] batch 130/176 loss=0.3071 batch_size=8
+[Epoch 10][train] batch 140/176 loss=0.3217 batch_size=8
+[Epoch 10][train] batch 150/176 loss=0.2996 batch_size=8
+[Epoch 10][train] batch 160/176 loss=0.3041 batch_size=8
+[Epoch 10][train] batch 170/176 loss=0.2918 batch_size=8
+[Epoch 10][train] batch 176/176 loss=0.2851 batch_size=8
+[Epoch 10][val] batch 1/5 loss=0.2239 batch_size=8
+[Epoch 10][val] batch 5/5 loss=0.3948 batch_size=4
+[Epoch 10] train_loss=0.2747 val_loss=0.3738 train_f1_5cls=0.9280 val_f1_5cls=0.8692 val_building_f1=0.7841 val_buildmix=0.8266 train_iou_5cls=0.8674 val_iou_5cls=0.7735 val_oa=0.8880 train_skipped=0 val_skipped=0
+[Epoch 10] finished lr_next=0.00001000
+[Epoch 11] starting
+[Epoch 11][train] batch 1/176 loss=0.1715 batch_size=8
+[Epoch 11][train] batch 10/176 loss=0.2647 batch_size=8
+[Epoch 11][train] batch 20/176 loss=0.2606 batch_size=8
+[Epoch 11][train] batch 30/176 loss=0.3582 batch_size=8
+[Epoch 11][train] batch 40/176 loss=0.2751 batch_size=8
+[Epoch 11][train] batch 50/176 loss=0.3029 batch_size=8
+[Epoch 11][train] batch 60/176 loss=0.3353 batch_size=8
+[Epoch 11][train] batch 70/176 loss=0.3032 batch_size=8
+[Epoch 11][train] batch 80/176 loss=0.2956 batch_size=8
+[Epoch 11][train] batch 90/176 loss=0.1944 batch_size=8
+[Epoch 11][train] batch 100/176 loss=0.2757 batch_size=8
+[Epoch 11][train] batch 110/176 loss=0.2815 batch_size=8
+[Epoch 11][train] batch 120/176 loss=0.2332 batch_size=8
+[Epoch 11][train] batch 130/176 loss=0.3149 batch_size=8
+[Epoch 11][train] batch 140/176 loss=0.2025 batch_size=8
+[Epoch 11][train] batch 150/176 loss=0.3014 batch_size=8
+[Epoch 11][train] batch 160/176 loss=0.2548 batch_size=8
+[Epoch 11][train] batch 170/176 loss=0.3119 batch_size=8
+[Epoch 11][train] batch 176/176 loss=0.2775 batch_size=8
+[Epoch 11][val] batch 1/5 loss=0.2389 batch_size=8
+[Epoch 11][val] batch 5/5 loss=0.3949 batch_size=4
+[Epoch 11] train_loss=0.2738 val_loss=0.3627 train_f1_5cls=0.9251 val_f1_5cls=0.8693 val_building_f1=0.7858 val_buildmix=0.8275 train_iou_5cls=0.8627 val_iou_5cls=0.7740 val_oa=0.8890 train_skipped=0 val_skipped=0
+[Epoch 11] finished lr_next=0.00001000
+[Epoch 12] starting
+[Epoch 12][train] batch 1/176 loss=0.3381 batch_size=8
+[Epoch 12][train] batch 10/176 loss=0.2577 batch_size=8
+[Epoch 12][train] batch 20/176 loss=0.3408 batch_size=8
+[Epoch 12][train] batch 30/176 loss=0.2927 batch_size=8
+[Epoch 12][train] batch 40/176 loss=0.2151 batch_size=8
+[Epoch 12][train] batch 50/176 loss=0.2763 batch_size=8
+[Epoch 12][train] batch 60/176 loss=0.2621 batch_size=8
+[Epoch 12][train] batch 70/176 loss=0.3205 batch_size=8
+[Epoch 12][train] batch 80/176 loss=0.2388 batch_size=8
+[Epoch 12][train] batch 90/176 loss=0.2094 batch_size=8
+[Epoch 12][train] batch 100/176 loss=0.2732 batch_size=8
+[Epoch 12][train] batch 110/176 loss=0.3058 batch_size=8
+[Epoch 12][train] batch 120/176 loss=0.2409 batch_size=8
+[Epoch 12][train] batch 130/176 loss=0.2502 batch_size=8
+[Epoch 12][train] batch 140/176 loss=0.3394 batch_size=8
+[Epoch 12][train] batch 150/176 loss=0.2645 batch_size=8
+[Epoch 12][train] batch 160/176 loss=0.3317 batch_size=8
+[Epoch 12][train] batch 170/176 loss=0.3126 batch_size=8
+[Epoch 12][train] batch 176/176 loss=0.2709 batch_size=8
+[Epoch 12][val] batch 1/5 loss=0.2258 batch_size=8
+[Epoch 12][val] batch 5/5 loss=0.3987 batch_size=4
+[Epoch 12] train_loss=0.2730 val_loss=0.4102 train_f1_5cls=0.9264 val_f1_5cls=0.8663 val_building_f1=0.7723 val_buildmix=0.8193 train_iou_5cls=0.8649 val_iou_5cls=0.7695 val_oa=0.8837 train_skipped=0 val_skipped=0
+[Epoch 12] finished lr_next=0.00001000
+[Epoch 13] starting
+[Epoch 13][train] batch 1/176 loss=0.2936 batch_size=8
+[Epoch 13][train] batch 10/176 loss=0.2626 batch_size=8
+[Epoch 13][train] batch 20/176 loss=0.2021 batch_size=8
+[Epoch 13][train] batch 30/176 loss=0.2366 batch_size=8
+[Epoch 13][train] batch 40/176 loss=0.3322 batch_size=8
+[Epoch 13][train] batch 50/176 loss=0.2638 batch_size=8
+[Epoch 13][train] batch 60/176 loss=0.2539 batch_size=8
+[Epoch 13][train] batch 70/176 loss=0.2800 batch_size=8
+[Epoch 13][train] batch 80/176 loss=0.3084 batch_size=8
+[Epoch 13][train] batch 90/176 loss=0.2527 batch_size=8
+[Epoch 13][train] batch 100/176 loss=0.2982 batch_size=8
+[Epoch 13][train] batch 110/176 loss=0.3050 batch_size=8
+[Epoch 13][train] batch 120/176 loss=0.3623 batch_size=8
+[Epoch 13][train] batch 130/176 loss=0.2276 batch_size=8
+[Epoch 13][train] batch 140/176 loss=0.3061 batch_size=8
+[Epoch 13][train] batch 150/176 loss=0.3182 batch_size=8
+[Epoch 13][train] batch 160/176 loss=0.3071 batch_size=8
+[Epoch 13][train] batch 170/176 loss=0.2840 batch_size=8
+[Epoch 13][train] batch 176/176 loss=0.2616 batch_size=8
+[Epoch 13][val] batch 1/5 loss=0.2294 batch_size=8
+[Epoch 13][val] batch 5/5 loss=0.3885 batch_size=4
+[Epoch 13] train_loss=0.2693 val_loss=0.3882 train_f1_5cls=0.9279 val_f1_5cls=0.8671 val_building_f1=0.7789 val_buildmix=0.8230 train_iou_5cls=0.8674 val_iou_5cls=0.7704 val_oa=0.8856 train_skipped=0 val_skipped=0
+[Epoch 13] finished lr_next=0.00001000
+[Epoch 14] starting
+[Epoch 14][train] batch 1/176 loss=0.2674 batch_size=8
+[Epoch 14][train] batch 10/176 loss=0.1661 batch_size=8
+[Epoch 14][train] batch 20/176 loss=0.2504 batch_size=8
+[Epoch 14][train] batch 30/176 loss=0.2423 batch_size=8
+[Epoch 14][train] batch 40/176 loss=0.3199 batch_size=8
+[Epoch 14][train] batch 50/176 loss=0.1606 batch_size=8
+[Epoch 14][train] batch 60/176 loss=0.2392 batch_size=8
+[Epoch 14][train] batch 70/176 loss=0.3090 batch_size=8
+[Epoch 14][train] batch 80/176 loss=0.1953 batch_size=8
+[Epoch 14][train] batch 90/176 loss=0.4955 batch_size=8
+[Epoch 14][train] batch 100/176 loss=0.1564 batch_size=8
+[Epoch 14][train] batch 110/176 loss=0.3224 batch_size=8
+[Epoch 14][train] batch 120/176 loss=0.2572 batch_size=8
+[Epoch 14][train] batch 130/176 loss=0.3159 batch_size=8
+[Epoch 14][train] batch 140/176 loss=0.2567 batch_size=8
+[Epoch 14][train] batch 150/176 loss=0.2691 batch_size=8
+[Epoch 14][train] batch 160/176 loss=0.3191 batch_size=8
+[Epoch 14][train] batch 170/176 loss=0.2317 batch_size=8
+[Epoch 14][train] batch 176/176 loss=0.3024 batch_size=8
+[Epoch 14][val] batch 1/5 loss=0.2391 batch_size=8
+[Epoch 14][val] batch 5/5 loss=0.3925 batch_size=4
+[Epoch 14] train_loss=0.2677 val_loss=0.3760 train_f1_5cls=0.9267 val_f1_5cls=0.8679 val_building_f1=0.7881 val_buildmix=0.8280 train_iou_5cls=0.8654 val_iou_5cls=0.7717 val_oa=0.8874 train_skipped=0 val_skipped=0
+[Epoch 14] finished lr_next=0.00001000
+[Epoch 15] starting
+[Epoch 15][train] batch 1/176 loss=0.2558 batch_size=8
+[Epoch 15][train] batch 10/176 loss=0.2381 batch_size=8
+[Epoch 15][train] batch 20/176 loss=0.3139 batch_size=8
+[Epoch 15][train] batch 30/176 loss=0.2793 batch_size=8
+[Epoch 15][train] batch 40/176 loss=0.2185 batch_size=8
+[Epoch 15][train] batch 50/176 loss=0.2041 batch_size=8
+[Epoch 15][train] batch 60/176 loss=0.1917 batch_size=8
+[Epoch 15][train] batch 70/176 loss=0.2235 batch_size=8
+[Epoch 15][train] batch 80/176 loss=0.3452 batch_size=8

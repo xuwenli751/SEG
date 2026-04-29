@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from contextlib import nullcontext
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -24,19 +26,23 @@ class AFEM(nn.Module):
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         batch_size, channels, _, _ = x.shape
+        autocast_ctx = torch.cuda.amp.autocast(enabled=False) if x.is_cuda else nullcontext()
 
-        global_feature = F.adaptive_avg_pool2d(x, output_size=1).reshape(batch_size, channels)
+        with autocast_ctx:
+            x_float = x.float()
+            global_feature = F.adaptive_avg_pool2d(x_float, output_size=1).reshape(batch_size, channels)
 
-        channel_scale = self.fc2(F.relu(self.fc1(global_feature), inplace=True))
-        channel_scale = torch.sigmoid(channel_scale).view(batch_size, channels, 1, 1)
+            channel_scale = self.fc2(F.relu(self.fc1(global_feature), inplace=True))
+            channel_scale = torch.sigmoid(channel_scale).view(batch_size, channels, 1, 1)
 
-        cosine_gate = F.cosine_similarity(
-            x,
-            global_feature.view(batch_size, channels, 1, 1),
-            dim=1,
-            eps=1e-6,
-        ).unsqueeze(1)
-        tam_input = x * cosine_gate
-        tam_output = self.tam(tam_input)
+            cosine_gate = F.cosine_similarity(
+                x_float,
+                global_feature.view(batch_size, channels, 1, 1),
+                dim=1,
+                eps=1e-6,
+            ).unsqueeze(1)
+            tam_input = x_float * cosine_gate
+            tam_output = self.tam(tam_input)
+            output = x_float + tam_output * channel_scale
 
-        return x + tam_output * channel_scale
+        return output.to(dtype=x.dtype)

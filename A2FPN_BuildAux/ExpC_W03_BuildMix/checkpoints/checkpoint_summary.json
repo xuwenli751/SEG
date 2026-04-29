@@ -1,0 +1,20 @@
+{
+  "best_global": {
+    "epoch": 14,
+    "monitor_name": "val_mean_f1_5cls",
+    "score": 0.8570719846948002,
+    "checkpoint_path": "best_global.ckpt"
+  },
+  "best_buildmix": {
+    "epoch": 14,
+    "monitor_name": "buildmix_score",
+    "score": 0.8161949923474001,
+    "checkpoint_path": "best_buildmix.ckpt"
+  },
+  "last": {
+    "epoch": 20,
+    "monitor_name": "buildmix_score",
+    "score": 0.8066787150383862,
+    "checkpoint_path": "last.ckpt"
+  }
+}

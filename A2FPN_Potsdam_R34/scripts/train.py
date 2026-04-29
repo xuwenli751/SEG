@@ -51,11 +51,158 @@ METRIC_FIELDS = [
     "val_mean_f1_6cls",
     "train_mean_iou_6cls",
     "val_mean_iou_6cls",
+    "val_building_precision",
+    "val_building_recall",
+    "val_building_f1",
+    "val_building_iou",
+    "val_buildmix_score",
     "train_nonfinite_batch_count",
     "val_nonfinite_batch_count",
     "train_skipped_batch_count",
     "val_skipped_batch_count",
 ]
+
+
+def masked_binary_cross_entropy_with_logits(logits, targets, valid_mask):
+    loss_map = torch.nn.functional.binary_cross_entropy_with_logits(logits, targets, reduction="none")
+    loss_map = loss_map * valid_mask
+    normalizer = valid_mask.sum().clamp_min(1.0)
+    return loss_map.sum() / normalizer
+
+
+def soft_dice_loss_with_logits(logits, targets, valid_mask, eps=1e-6):
+    probs = torch.sigmoid(logits)
+    probs = probs * valid_mask
+    targets = targets * valid_mask
+
+    intersection = (probs * targets).sum()
+    denominator = probs.sum() + targets.sum()
+    dice_score = (2.0 * intersection + eps) / (denominator + eps)
+    return 1.0 - dice_score
+
+
+def tversky_loss_with_logits(logits, targets, valid_mask, alpha=0.3, beta=0.7, eps=1e-6):
+    probs = torch.sigmoid(logits)
+    probs = probs * valid_mask
+    targets = targets * valid_mask
+
+    true_pos = (probs * targets).sum()
+    false_pos = (probs * (1.0 - targets)).sum()
+    false_neg = ((1.0 - probs) * targets).sum()
+
+    tversky_index = (true_pos + eps) / (true_pos + alpha * false_pos + beta * false_neg + eps)
+    return 1.0 - tversky_index
+
+
+def compute_auxiliary_building_loss(logits, targets, valid_mask, config):
+    aux_loss_type = getattr(config, "aux_loss_type", "bce")
+
+    if aux_loss_type == "bce":
+        return masked_binary_cross_entropy_with_logits(logits, targets, valid_mask)
+
+    if aux_loss_type == "bce_dice":
+        bce_loss = masked_binary_cross_entropy_with_logits(logits, targets, valid_mask)
+        dice_loss = soft_dice_loss_with_logits(logits, targets, valid_mask)
+        return 0.5 * bce_loss + 0.5 * dice_loss
+
+    if aux_loss_type == "tversky":
+        return tversky_loss_with_logits(logits, targets, valid_mask, alpha=0.3, beta=0.7)
+
+    raise ValueError(f"Unsupported aux_loss_type: {aux_loss_type}")
+
+
+def compute_total_loss(seg_criterion, seg_logits, masks, build_logits=None, config=None):
+    seg_loss = seg_criterion(seg_logits, masks)
+    aux_loss = seg_loss.new_zeros(())
+
+    if build_logits is not None:
+        building_target = (masks == 1).float().unsqueeze(1)
+        valid_mask = (masks != config.ignore_index).float().unsqueeze(1)
+        aux_loss = compute_auxiliary_building_loss(build_logits, building_target, valid_mask, config)
+
+    aux_weight = float(getattr(config, "aux_weight", getattr(config, "build_aux_weight", 0.0)))
+    total_loss = seg_loss + aux_weight * aux_loss
+    return total_loss, seg_loss, aux_loss
+
+
+def extract_building_metrics(per_class_rows, building_class_name="Building"):
+    for row in per_class_rows:
+        if row["Class"] == building_class_name:
+            return {
+                "val_building_precision": float(row["Precision"]),
+                "val_building_recall": float(row["Recall"]),
+                "val_building_f1": float(row["F1"]),
+                "val_building_iou": float(row["IoU"]),
+            }
+    raise ValueError(f"Building class '{building_class_name}' not found in per-class rows.")
+
+
+def attach_monitor_metrics(total_metrics, per_class_rows, config):
+    metrics = dict(total_metrics)
+    metrics.update(extract_building_metrics(per_class_rows))
+    metrics["buildmix_score"] = 0.5 * metrics["mean_f1_5cls"] + 0.5 * metrics["val_building_f1"]
+    return metrics
+
+
+def resolve_monitor_metric(metrics, config):
+    monitor_metric = getattr(config, "monitor_metric", "val_mean_f1_5cls")
+    if monitor_metric == "val_mean_f1_5cls":
+        return metrics["mean_f1_5cls"], monitor_metric
+    if monitor_metric == "buildmix_score":
+        return metrics["buildmix_score"], monitor_metric
+    raise ValueError(f"Unsupported monitor_metric: {monitor_metric}")
+
+
+def resolve_named_monitor_metric(metrics, monitor_metric):
+    if monitor_metric == "val_mean_f1_5cls":
+        return metrics["mean_f1_5cls"]
+    if monitor_metric == "buildmix_score":
+        return metrics["buildmix_score"]
+    raise ValueError(f"Unsupported monitor_metric: {monitor_metric}")
+
+
+def initialize_checkpoint_trackers():
+    return {
+        "best_global": {
+            "epoch": None,
+            "monitor_name": "val_mean_f1_5cls",
+            "score": float("-inf"),
+            "checkpoint_path": "best_global.ckpt",
+        },
+        "best_buildmix": {
+            "epoch": None,
+            "monitor_name": "buildmix_score",
+            "score": float("-inf"),
+            "checkpoint_path": "best_buildmix.ckpt",
+        },
+        "last": {
+            "epoch": None,
+            "monitor_name": "last",
+            "score": None,
+            "checkpoint_path": "last.ckpt",
+        },
+    }
+
+
+def load_checkpoint_trackers(summary_path):
+    summary_path = Path(summary_path)
+    if not summary_path.exists():
+        return initialize_checkpoint_trackers()
+
+    import json
+
+    with summary_path.open("r", encoding="utf-8") as file:
+        payload = json.load(file)
+
+    trackers = initialize_checkpoint_trackers()
+    for key in trackers:
+        if key in payload:
+            trackers[key].update(payload[key])
+    return trackers
+
+
+def persist_checkpoint_summary(summary_path, trackers):
+    write_json(summary_path, trackers)
 
 
 def parse_args():
@@ -178,11 +325,29 @@ def _run_epoch(
                 if (not is_train) and getattr(config, "use_tta", False):
                     logits = _apply_tta(model, images, config.tta_transforms)
                 else:
-                    logits = model(images)
-                loss = criterion(logits, masks)
+                    if is_train and getattr(config, "use_build_aux", False):
+                        logits = model(images, return_build_aux=True)
+                    else:
+                        logits = model(images)
+
+                if isinstance(logits, tuple):
+                    seg_logits, build_logits = logits
+                else:
+                    seg_logits = logits
+                    build_logits = None
+
+                loss, _, _ = compute_total_loss(
+                    seg_criterion=criterion,
+                    seg_logits=seg_logits,
+                    masks=masks,
+                    build_logits=build_logits,
+                    config=config,
+                )
 
         loss_value = float(loss.detach().cpu().item())
-        logits_finite = bool(torch.isfinite(logits).all().item())
+        logits_finite = bool(torch.isfinite(seg_logits).all().item())
+        if build_logits is not None:
+            logits_finite = logits_finite and bool(torch.isfinite(build_logits).all().item())
         loss_finite = math.isfinite(loss_value)
         if not (loss_finite and logits_finite):
             nonfinite_batch_count += 1
@@ -211,7 +376,7 @@ def _run_epoch(
                 torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=config.grad_clip_norm)
                 optimizer.step()
 
-        predictions = logits.argmax(dim=1)
+        predictions = seg_logits.argmax(dim=1)
         total_loss += loss_value * images.size(0)
         total_samples += images.size(0)
 
@@ -232,7 +397,7 @@ def _run_epoch(
         if max_batches is not None and batch_index >= max_batches:
             break
 
-    total_metrics, _ = summarize_evaluator(
+    total_metrics, per_class_rows = summarize_evaluator(
         evaluator=evaluator,
         class_names=config.class_names,
         mean_metric_class_count=config.mean_metric_class_count,
@@ -242,6 +407,7 @@ def _run_epoch(
         "nonfinite_batch_count": nonfinite_batch_count,
         "skipped_batch_count": skipped_batch_count,
     }
+    total_metrics = attach_monitor_metrics(total_metrics, per_class_rows, config)
     return average_loss, total_metrics, epoch_stats
 
 
@@ -298,6 +464,8 @@ def main():
 
     start_epoch = 1
     best_metric = float("-inf")
+    checkpoint_trackers = initialize_checkpoint_trackers()
+    checkpoint_summary_path = config.checkpoints_dir / "checkpoint_summary.json"
 
     metrics_csv = config.logs_dir / "metrics.csv"
     if args.resume is not None:
@@ -310,6 +478,7 @@ def main():
             scaler.load_state_dict(scaler_state)
         start_epoch = int(checkpoint["epoch"]) + 1
         best_metric = float(checkpoint.get("best_metric", best_metric))
+        checkpoint_trackers = load_checkpoint_trackers(checkpoint_summary_path)
         print(
             f"[Resume] checkpoint={args.resume} start_epoch={start_epoch} best_metric={best_metric:.4f}",
             flush=True,
@@ -370,6 +539,11 @@ def main():
             "val_mean_f1_6cls": f"{val_metrics['mean_f1_6cls']:.6f}",
             "train_mean_iou_6cls": f"{train_metrics['mean_iou_6cls']:.6f}",
             "val_mean_iou_6cls": f"{val_metrics['mean_iou_6cls']:.6f}",
+            "val_building_precision": f"{val_metrics['val_building_precision']:.6f}",
+            "val_building_recall": f"{val_metrics['val_building_recall']:.6f}",
+            "val_building_f1": f"{val_metrics['val_building_f1']:.6f}",
+            "val_building_iou": f"{val_metrics['val_building_iou']:.6f}",
+            "val_buildmix_score": f"{val_metrics['buildmix_score']:.6f}",
             "train_nonfinite_batch_count": train_stats["nonfinite_batch_count"],
             "val_nonfinite_batch_count": val_stats["nonfinite_batch_count"],
             "train_skipped_batch_count": train_stats["skipped_batch_count"],
@@ -381,6 +555,8 @@ def main():
             f"[Epoch {epoch}] train_loss={train_loss:.4f} val_loss={val_loss:.4f} "
             f"train_f1_5cls={train_metrics['mean_f1_5cls']:.4f} "
             f"val_f1_5cls={val_metrics['mean_f1_5cls']:.4f} "
+            f"val_building_f1={val_metrics['val_building_f1']:.4f} "
+            f"val_buildmix={val_metrics['buildmix_score']:.4f} "
             f"train_iou_5cls={train_metrics['mean_iou_5cls']:.4f} "
             f"val_iou_5cls={val_metrics['mean_iou_5cls']:.4f} "
             f"val_oa={val_metrics['oa']:.4f} "
@@ -389,7 +565,47 @@ def main():
             flush=True,
         )
 
-        current_metric = val_metrics["mean_f1_5cls"]
+        current_metric, current_metric_name = resolve_monitor_metric(val_metrics, config)
+        best_global_score = resolve_named_monitor_metric(val_metrics, "val_mean_f1_5cls")
+        if best_global_score > checkpoint_trackers["best_global"]["score"]:
+            checkpoint_trackers["best_global"]["score"] = best_global_score
+            checkpoint_trackers["best_global"]["epoch"] = epoch
+            best_global_state = _build_checkpoint_state(
+                model=model,
+                optimizer=optimizer,
+                scheduler=scheduler,
+                scaler=scaler,
+                epoch=epoch,
+                best_metric=best_global_score,
+                config=config,
+            )
+            save_checkpoint(config.checkpoints_dir / "best_global.ckpt", best_global_state)
+            print(
+                f"[Epoch {epoch}] updated best checkpoint: "
+                f"val_mean_f1_5cls={best_global_score:.4f}",
+                flush=True,
+            )
+
+        best_buildmix_score = resolve_named_monitor_metric(val_metrics, "buildmix_score")
+        if best_buildmix_score > checkpoint_trackers["best_buildmix"]["score"]:
+            checkpoint_trackers["best_buildmix"]["score"] = best_buildmix_score
+            checkpoint_trackers["best_buildmix"]["epoch"] = epoch
+            best_buildmix_state = _build_checkpoint_state(
+                model=model,
+                optimizer=optimizer,
+                scheduler=scheduler,
+                scaler=scaler,
+                epoch=epoch,
+                best_metric=best_buildmix_score,
+                config=config,
+            )
+            save_checkpoint(config.checkpoints_dir / "best_buildmix.ckpt", best_buildmix_state)
+            print(
+                f"[Epoch {epoch}] updated best checkpoint: "
+                f"buildmix_score={best_buildmix_score:.4f}",
+                flush=True,
+            )
+
         if current_metric > best_metric:
             best_metric = current_metric
             best_state = _build_checkpoint_state(
@@ -402,7 +618,6 @@ def main():
                 config=config,
             )
             save_checkpoint(config.checkpoints_dir / "best.ckpt", best_state)
-            print(f"[Epoch {epoch}] updated best checkpoint: metric={best_metric:.4f}", flush=True)
 
         last_state = _build_checkpoint_state(
             model=model,
@@ -414,17 +629,28 @@ def main():
             config=config,
         )
         save_checkpoint(config.checkpoints_dir / "last.ckpt", last_state)
+        checkpoint_trackers["last"]["epoch"] = epoch
+        checkpoint_trackers["last"]["score"] = current_metric
+        checkpoint_trackers["last"]["monitor_name"] = current_metric_name
+        persist_checkpoint_summary(checkpoint_summary_path, checkpoint_trackers)
 
         scheduler.step()
         print(f"[Epoch {epoch}] finished lr_next={optimizer.param_groups[0]['lr']:.8f}", flush=True)
 
+    persist_checkpoint_summary(checkpoint_summary_path, checkpoint_trackers)
+
     if not args.skip_test:
-        print("[Eval] evaluating best and last checkpoints", flush=True)
+        print("[Eval] evaluating best_global, best_buildmix, and last checkpoints", flush=True)
         test_rows = []
-        for checkpoint_tag in ("best", "last"):
+        checkpoint_eval_plan = (
+            ("best_global", "best_global.ckpt"),
+            ("best_buildmix", "best_buildmix.ckpt"),
+            ("last", "last.ckpt"),
+        )
+        for checkpoint_tag, checkpoint_name in checkpoint_eval_plan:
             total_metrics, per_class_rows = evaluate_checkpoint(
                 config=config,
-                checkpoint_path=config.checkpoints_dir / f"{checkpoint_tag}.ckpt",
+                checkpoint_path=config.checkpoints_dir / checkpoint_name,
                 checkpoint_tag=checkpoint_tag,
                 device=device,
                 use_tta=config.use_tta,
