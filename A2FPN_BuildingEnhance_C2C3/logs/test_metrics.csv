@@ -1,0 +1,2 @@
+checkpoint_tag,split,use_tta,loss,oa,mean_f1_5cls,mean_iou_5cls,mean_f1_6cls,mean_iou_6cls,checkpoint_path
+best_global,test,True,0.278050,0.903092,0.844627,0.749276,0.864008,0.778525,/root/autodl-tmp/SEG/A2FPN_BuildingEnhance_C2C3/checkpoints/best_global.ckpt

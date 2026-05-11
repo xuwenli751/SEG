@@ -1,0 +1,4 @@
+checkpoint_tag,split,use_tta,loss,oa,mean_f1_5cls,mean_iou_5cls,mean_f1_6cls,mean_iou_6cls,checkpoint_path
+best_global,test,True,0.277530,0.902456,0.839821,0.743534,0.860005,0.773743,/root/autodl-tmp/SEG/A2FPN_Potsdam_R34_BuildAux_ExpC_W01_BuildMix/checkpoints/best_global.ckpt
+best_buildmix,test,True,0.277530,0.902456,0.839821,0.743534,0.860005,0.773743,/root/autodl-tmp/SEG/A2FPN_Potsdam_R34_BuildAux_ExpC_W01_BuildMix/checkpoints/best_buildmix.ckpt
+last,test,True,0.284859,0.898811,0.837498,0.739568,0.858045,0.770393,/root/autodl-tmp/SEG/A2FPN_Potsdam_R34_BuildAux_ExpC_W01_BuildMix/checkpoints/last.ckpt

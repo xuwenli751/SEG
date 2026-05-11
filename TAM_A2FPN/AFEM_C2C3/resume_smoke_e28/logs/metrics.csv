@@ -1,0 +1,2 @@
+epoch,lr,train_loss,val_loss,train_oa,val_oa,train_mean_f1_5cls,val_mean_f1_5cls,train_mean_iou_5cls,val_mean_iou_5cls,train_mean_f1_6cls,val_mean_f1_6cls,train_mean_iou_6cls,val_mean_iou_6cls,train_nonfinite_batch_count,val_nonfinite_batch_count,train_skipped_batch_count,val_skipped_batch_count
+28,0.00010000,0.219608,0.542354,0.920440,0.835284,0.880054,0.821491,0.791167,0.704446,0.896113,0.844529,0.818289,0.740798,0,0,0,0

@@ -86,7 +86,8 @@ def dynamic_import_class(module_path, class_name):
 
 def build_model(config):
     model_cls = dynamic_import_class(config.model_source, "A2FPN")
-    return model_cls(band=config.band, class_num=config.num_classes)
+    model_kwargs = getattr(config, "model_kwargs", {})
+    return model_cls(band=config.band, class_num=config.num_classes, **model_kwargs)
 
 
 def build_model_summary(model, config):

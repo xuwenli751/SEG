@@ -1,0 +1,4 @@
+checkpoint_tag,split,use_tta,loss,oa,mean_f1_5cls,mean_iou_5cls,mean_f1_6cls,mean_iou_6cls,checkpoint_path
+best_global,test,True,0.280476,0.912119,0.859458,0.769416,0.877893,0.798160,/root/autodl-tmp/SEG/A2FPN_BGADR/checkpoints/best_global.ckpt
+best_buildmix,test,True,0.281566,0.912825,0.860476,0.770884,0.878737,0.799374,/root/autodl-tmp/SEG/A2FPN_BGADR/checkpoints/best_buildmix.ckpt
+last,test,True,0.278991,0.913572,0.860295,0.770492,0.878773,0.799400,/root/autodl-tmp/SEG/A2FPN_BGADR/checkpoints/last.ckpt

@@ -32,3 +32,13 @@ MMT/
 Mask2Former/
 RSSFormer-RepresentationLearning/
 参考文献/
+
+# Local archives and packaging artifacts
+*.tar.gz
+*.zip
+*.7z
+BGADR_Thesis_Archive/
+BGADR_Thesis_Materials/
+BGADR_Thesis_Materials.tar.gz
+eval_from_backup/
+project_inventory_report/

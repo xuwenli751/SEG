@@ -1,0 +1,4 @@
+checkpoint_tag,split,use_tta,loss,oa,mean_f1_5cls,mean_iou_5cls,mean_f1_6cls,mean_iou_6cls,checkpoint_path
+best_global,test,True,0.298563,0.908674,0.847782,0.755858,0.867627,0.785853,/root/autodl-tmp/SEG/A2FPN_BGADR/runs/FrozenBranch_30ep/checkpoints/best_global.ckpt
+best_buildmix,test,True,0.297475,0.908817,0.848663,0.756809,0.868366,0.786656,/root/autodl-tmp/SEG/A2FPN_BGADR/runs/FrozenBranch_30ep/checkpoints/best_buildmix.ckpt
+last,test,True,0.295776,0.909056,0.848980,0.757223,0.868669,0.787074,/root/autodl-tmp/SEG/A2FPN_BGADR/runs/FrozenBranch_30ep/checkpoints/last.ckpt

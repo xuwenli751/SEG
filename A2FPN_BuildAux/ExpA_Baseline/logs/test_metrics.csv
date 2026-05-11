@@ -1,0 +1,3 @@
+checkpoint_tag,split,use_tta,loss,oa,mean_f1_5cls,mean_iou_5cls,mean_f1_6cls,mean_iou_6cls,checkpoint_path
+best,test,True,0.299726,0.895564,0.819282,0.718117,0.842704,0.752220,/root/autodl-tmp/SEG/A2FPN_Potsdam_R34_BuildAux_ExpA_Baseline/checkpoints/best.ckpt
+last,test,True,0.305422,0.892642,0.820226,0.719527,0.842794,0.752112,/root/autodl-tmp/SEG/A2FPN_Potsdam_R34_BuildAux_ExpA_Baseline/checkpoints/last.ckpt
