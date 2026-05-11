@@ -96,7 +96,7 @@ def build_model(config):
 def _is_new_parameter(name):
     return (
         name.startswith("bgadr_branch.")
-        or name in {"alpha", "gamma_att", "gamma_edge", "build_beta"}
+        or name in {"alpha", "gamma_att", "gamma_edge", "gamma_build", "build_beta"}
     )
 
 

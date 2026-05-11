@@ -12,9 +12,9 @@
     "checkpoint_path": "best_buildmix.ckpt"
   },
   "last": {
-    "epoch": 14,
+    "epoch": 30,
     "monitor_name": "buildmix_score",
-    "score": 0.8279902820397779,
+    "score": 0.8240701806339537,
     "checkpoint_path": "last.ckpt"
   }
 }

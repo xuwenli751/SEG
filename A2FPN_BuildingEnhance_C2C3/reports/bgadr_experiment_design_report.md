@@ -1,5 +1,37 @@
 # A2FPN-BGADR Experiment Design Report
 
+## 0. Latest Ablation Summary for Thesis Writing
+
+Updated: 2026-05-11
+
+The current thesis-facing final structure is the clean detail-enhancement variant:
+
+```text
+C2 + C3 detail fusion -> CBAM -> gated residual injection into P2
+```
+
+This variant does not use building auxiliary loss, edge auxiliary loss, probability guidance, or final building logit correction in the effective forward loss/design.
+
+| Method / Variant | Detail Inputs | Attention | Auxiliary Loss / Guidance | Injection | OA | mIoU 6cls | Building F1 | Building IoU | Thesis Role |
+|---|---|---|---|---|---:|---:|---:|---:|---|
+| A2FPN-R34 baseline | none | none | none | none | 0.905860 | 0.791211 | 0.649023 | 0.480410 | baseline |
+| BGADR full | C2+C3 | CBAM | build + edge + probability guidance | P2 | 0.912825 | 0.799374 | 0.642329 | 0.473111 | early full design |
+| NoBuildNoEdge Full30 | C2+C3 | CBAM | none | P2 | 0.913303 | 0.800535 | 0.645782 | 0.476867 | final proposed structure |
+| NoAttention NoBuildNoEdge | C2+C3 | none | none | P2 | 0.912443 | 0.798136 | 0.641846 | 0.472587 | verifies CBAM |
+| BuildAuxOnly NoGuidance | C2+C3 | CBAM | build only | P2 | 0.913017 | 0.799605 | 0.643100 | 0.473948 | verifies building auxiliary loss |
+| EdgeAuxOnly NoGuidance | C2+C3 | CBAM | edge only | P2 | 0.913233 | 0.800425 | 0.645522 | 0.476584 | verifies edge auxiliary loss |
+| C2C3C4 NoBuildNoEdge | C2+C3+C4 | CBAM | none | P2 | 0.913702 | 0.799155 | 0.635600 | 0.465846 | verifies feature-level selection |
+| C3C4-P3 NoBuildNoEdge | C3+C4 | CBAM | none | P3 | 0.912735 | 0.798486 | 0.641321 | 0.472018 | verifies injection position |
+| WarmStartOnly | none | none | none | none | 0.913121 | 0.800105 | 0.646851 | 0.478034 | training-strategy control |
+
+Key conclusion for the thesis:
+
+1. `NoBuildNoEdge Full30` improves mIoU6 over A2FPN-R34 by 0.009324, i.e. +0.9324 percentage points.
+2. Removing CBAM lowers mIoU6 from 0.800535 to 0.798136, supporting the attention module.
+3. Adding C4 into the P2 detail branch lowers mIoU6 to 0.799155, so C2/C3 is the better detail-source combination.
+4. Moving the residual injection from P2 to P3 lowers mIoU6 to 0.798486, supporting P2 injection.
+5. Building/edge auxiliary supervision and explicit guidance are not consistently better than the clean detail branch; they should be discussed as exploratory components rather than the final design.
+
 ## 1. Experiment Objective
 
 This experiment aims to improve Potsdam RGB semantic segmentation on top of the existing A2FPN-ResNet34 baseline by adding a building-guided low-level detail refinement branch.
@@ -455,4 +487,3 @@ References:
 - DeepLabv3+: https://openaccess.thecvf.com/content_ECCV_2018/papers/Liang-Chieh_Chen_Encoder-Decoder_with_Atrous_ECCV_2018_paper.pdf
 - Boundary-Assisted Learning for Building Extraction: https://www.mdpi.com/2072-4292/13/4/760
 - Boundary Loss: https://arxiv.org/abs/1812.07032
-

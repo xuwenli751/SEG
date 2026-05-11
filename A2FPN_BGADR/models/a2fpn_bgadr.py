@@ -202,15 +202,38 @@ class CBAM(nn.Module):
 
 
 class BGADRBranch(nn.Module):
-    def __init__(self, c2_channels=64, c3_channels=128, out_channels=64, dropout=0.1, cbam_reduction=16):
+    def __init__(
+        self,
+        c2_channels=64,
+        c3_channels=128,
+        c4_channels=256,
+        out_channels=64,
+        dropout=0.1,
+        cbam_reduction=16,
+        attention_type="cbam",
+        detail_inputs=("c2", "c3"),
+        detail_target="c2",
+    ):
         super().__init__()
+        if attention_type not in {"cbam", "none"}:
+            raise ValueError(f"Unsupported BGADR attention_type: {attention_type}")
+        detail_inputs = tuple(detail_inputs)
+        supported_inputs = {"c2", "c3", "c4"}
+        if not detail_inputs or any(name not in supported_inputs for name in detail_inputs):
+            raise ValueError(f"Unsupported BGADR detail_inputs: {detail_inputs}")
+        if detail_target not in supported_inputs:
+            raise ValueError(f"Unsupported BGADR detail_target: {detail_target}")
+        self.attention_type = attention_type
+        self.detail_inputs = detail_inputs
+        self.detail_target = detail_target
         self.c2_project = ConvBnRelu(c2_channels, out_channels, ksize=1, stride=1, pad=0)
         self.c3_project = ConvBnRelu(c3_channels, out_channels, ksize=1, stride=1, pad=0)
+        self.c4_project = ConvBnRelu(c4_channels, out_channels, ksize=1, stride=1, pad=0)
         self.fuse = nn.Sequential(
-            ConvBnRelu(out_channels * 2, out_channels, ksize=3, stride=1, pad=1),
+            ConvBnRelu(out_channels * len(detail_inputs), out_channels, ksize=3, stride=1, pad=1),
             ConvBnRelu(out_channels, out_channels, ksize=3, stride=1, pad=1, has_relu=False),
         )
-        self.cbam = CBAM(out_channels, reduction=cbam_reduction)
+        self.cbam = CBAM(out_channels, reduction=cbam_reduction) if attention_type == "cbam" else nn.Identity()
         self.build_head = nn.Sequential(
             ConvBnRelu(out_channels, out_channels, ksize=3, stride=1, pad=1),
             nn.Dropout2d(p=dropout, inplace=False),
@@ -222,16 +245,48 @@ class BGADRBranch(nn.Module):
             nn.Conv2d(out_channels, 1, kernel_size=1),
         )
 
-    def forward(self, c2, c3, gamma_att, gamma_edge):
-        c2_feature = self.c2_project(c2)
-        c3_feature = self.c3_project(c3)
-        c3_feature = F.interpolate(c3_feature, size=c2_feature.shape[-2:], mode="bilinear", align_corners=False)
-        detail = self.fuse(torch.cat([c2_feature, c3_feature], dim=1))
-        detail_refined = detail + gamma_att * self.cbam(detail)
+    def forward(self, c2, c3, c4, gamma_att, gamma_edge=None, gamma_build=None):
+        target_sizes = {
+            "c2": c2.shape[-2:],
+            "c3": c3.shape[-2:],
+            "c4": c4.shape[-2:],
+        }
+        target_size = target_sizes[self.detail_target]
+        projected_features = {
+            "c2": F.interpolate(
+                self.c2_project(c2),
+                size=target_size,
+                mode="bilinear",
+                align_corners=False,
+            ),
+            "c3": F.interpolate(
+                self.c3_project(c3),
+                size=target_size,
+                mode="bilinear",
+                align_corners=False,
+            ),
+            "c4": F.interpolate(
+                self.c4_project(c4),
+                size=target_size,
+                mode="bilinear",
+                align_corners=False,
+            ),
+        }
+        detail = self.fuse(torch.cat([projected_features[name] for name in self.detail_inputs], dim=1))
+        if self.attention_type == "cbam":
+            detail_refined = detail + gamma_att * self.cbam(detail)
+        else:
+            detail_refined = detail
         build_logits = self.build_head(detail_refined)
         edge_logits = self.edge_head(detail_refined)
-        edge_prob = torch.sigmoid(edge_logits)
-        detail_guided = detail_refined * (1.0 + gamma_edge * edge_prob)
+        guidance = 1.0
+        if gamma_edge is not None:
+            edge_prob = torch.sigmoid(edge_logits)
+            guidance = guidance + gamma_edge * edge_prob
+        if gamma_build is not None:
+            build_prob = torch.sigmoid(build_logits)
+            guidance = guidance + gamma_build * build_prob
+        detail_guided = detail_refined * guidance
         return detail_guided, build_logits, edge_logits
 
 
@@ -247,6 +302,12 @@ class A2FPN(nn.Module):
         building_class_index=1,
         building_dropout=0.1,
         use_building_logit_correction=False,
+        use_edge_detail_guidance=True,
+        use_building_detail_guidance=False,
+        attention_type="cbam",
+        detail_inputs=("c2", "c3"),
+        detail_target="c2",
+        detail_injection_target="p2",
         cbam_reduction=16,
         backbone_pretrained=True,
     ):
@@ -254,6 +315,11 @@ class A2FPN(nn.Module):
         self.name = "A2FPN_BGADR_R34"
         self.building_class_index = building_class_index
         self.use_building_logit_correction = use_building_logit_correction
+        self.use_edge_detail_guidance = use_edge_detail_guidance
+        self.use_building_detail_guidance = use_building_detail_guidance
+        if detail_injection_target not in {"p2", "p3"}:
+            raise ValueError(f"Unsupported detail_injection_target: {detail_injection_target}")
+        self.detail_injection_target = detail_injection_target
 
         weights = _resolve_resnet34_weights(backbone_pretrained)
         try:
@@ -271,13 +337,19 @@ class A2FPN(nn.Module):
         self.bgadr_branch = BGADRBranch(
             c2_channels=encoder_channels[3],
             c3_channels=encoder_channels[2],
+            c4_channels=encoder_channels[1],
             out_channels=pyramid_channels,
             dropout=building_dropout,
             cbam_reduction=cbam_reduction,
+            attention_type=attention_type,
+            detail_inputs=detail_inputs,
+            detail_target=detail_target,
         )
         self.alpha = nn.Parameter(torch.tensor(0.0))
         self.gamma_att = nn.Parameter(torch.tensor(0.0))
         self.gamma_edge = nn.Parameter(torch.tensor(0.0))
+        if self.use_building_detail_guidance:
+            self.gamma_build = nn.Parameter(torch.tensor(0.0))
         self.build_beta = nn.Parameter(torch.tensor(0.0))
 
         self.conv1 = nn.Conv2d(encoder_channels[0], pyramid_channels, kernel_size=1)
@@ -307,15 +379,21 @@ class A2FPN(nn.Module):
         detail_guided, build_logits, edge_logits = self.bgadr_branch(
             c2,
             c3,
+            c4,
             gamma_att=self.gamma_att,
-            gamma_edge=self.gamma_edge,
+            gamma_edge=self.gamma_edge if self.use_edge_detail_guidance else None,
+            gamma_build=self.gamma_build if self.use_building_detail_guidance else None,
         )
 
         p5 = self.conv1(c5)
         p4 = self.p4([p5, c4])
         p3 = self.p3([p4, c3])
         p2_original = self.p2([p3, c2])
-        p2 = p2_original + self.alpha * detail_guided
+        if self.detail_injection_target == "p3":
+            p3 = p3 + self.alpha * detail_guided
+            p2 = self.p2([p3, c2])
+        else:
+            p2 = p2_original + self.alpha * detail_guided
 
         s5 = self.s5(p5)
         s4 = self.s4(p4)

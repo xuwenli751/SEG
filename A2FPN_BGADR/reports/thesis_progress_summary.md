@@ -1,6 +1,6 @@
 # Thesis Progress Summary
 
-Updated: 2026-04-28
+Updated: 2026-05-11
 
 ## 1. Directory Organization
 
@@ -21,8 +21,9 @@ Important subdirectories:
 | `runs/NoEdge` | Edge auxiliary loss ablation |
 | `runs/Tversky08` | Stronger recall-oriented Tversky setting |
 | `runs/WarmStartOnly` | Baseline-only warm-start control |
-| `runs/WarmStartOnly_LR3e6_Plus15` | Baseline-only low-lr continuation control |
-| `runs/LR3e6_Plus15` | Planned BGADR structure-preserving low-lr continuation |
+| `runs/NoBuildNoEdge_Full30` | Final clean detail-enhancement structure |
+| `runs/C2C3C4_NoBuildNoEdge_Full30` | Feature-level selection ablation |
+| `runs/C3C4_P3_NoBuildNoEdge_Full30` | Injection-position ablation |
 
 No checkpoint or large historical output directory is moved in this organization pass.
 
@@ -32,11 +33,11 @@ The task book requires a deep-learning visible-light semantic segmentation metho
 
 | Metric | Required | Current Best |
 |---|---:|---:|
-| OA | >= 80.0 | 91.3641 |
-| mIoU 5cls | >= 75.0 | 77.2396 |
-| mIoU 6cls | >= 75.0 | 80.1019 |
+| OA | >= 80.0 | 91.3923 |
+| mIoU 5cls | >= 75.0 | 77.2134 |
+| mIoU 6cls | >= 75.0 | 80.0640 |
 
-The current best numeric result comes from `WarmStartOnly_LR3e6_Plus15`, but that run is a training-strategy control rather than the final structural innovation.
+The current best structural result by mIoU6 is `NoBuildNoEdge LR3e-6 Plus15` last. The best validation-selected structural result remains `NoBuildNoEdge Full30` best_buildmix.
 
 ## 3. Completed Experiments
 
@@ -47,25 +48,47 @@ The current best numeric result comes from `WarmStartOnly_LR3e6_Plus15`, but tha
 | C2C3 AuxOnly | completed | 0.903041 | 0.745158 | 0.776721 | Early auxiliary-only control |
 | BGADR full best_buildmix | completed | 0.912825 | 0.770884 | 0.799374 | Main structural innovation evidence |
 | BGADR full last | completed | 0.913572 | 0.770492 | 0.799400 | Structure run final checkpoint |
-| WarmStartOnly Plus15 last | completed | 0.913641 | 0.772396 | 0.801019 | Training-strategy control, not final innovation |
+| NoBuildNoEdge Full30 best_buildmix | completed | 0.913303 | 0.772134 | 0.800535 | Clean structure, best validation-selected structural result |
+| EdgeAuxOnly NoGuidance best_buildmix | completed | 0.913233 | 0.771966 | 0.800425 | Best auxiliary-only result |
+| NoAttention NoBuildNoEdge best_buildmix | completed | 0.912443 | 0.769544 | 0.798136 | Attention ablation |
+| C2C3C4 NoBuildNoEdge best_buildmix | completed | 0.913702 | 0.770400 | 0.799155 | Feature-level selection ablation |
+| C3C4-P3 NoBuildNoEdge best_buildmix | completed | 0.912735 | 0.769751 | 0.798486 | Injection-position ablation |
+| NoBuildNoEdge LR3e-6 Plus15 last | completed | 0.913923 | 0.771848 | 0.800640 | Best structural mIoU6, but selected by last checkpoint |
+| WarmStartOnly last | completed | 0.913121 | 0.771206 | 0.800105 | Training-strategy control, not final innovation |
 
-## 4. Current Technical Judgment
+## 4. Thesis Ablation Table
 
-The thesis should not use `WarmStartOnly + Plus15` as the main final model because it does not contain the proposed BGADR structure.
+Use this table in the main thesis text. It uses validation-selected checkpoints except the baseline and the training-strategy control.
+
+| Method / Variant | Detail Inputs | Attention | Auxiliary Loss / Guidance | Injection | OA | mIoU 6cls | Building F1 | Building IoU | Conclusion |
+|---|---|---|---|---|---:|---:|---:|---:|---|
+| A2FPN-R34 baseline | none | none | none | none | 0.905860 | 0.791211 | 0.649023 | 0.480410 | baseline |
+| BGADR full | C2+C3 | CBAM | build + edge + probability guidance | P2 | 0.912825 | 0.799374 | 0.642329 | 0.473111 | explicit auxiliary/guidance is not optimal |
+| NoBuildNoEdge Full30 | C2+C3 | CBAM | none | P2 | 0.913303 | 0.800535 | 0.645782 | 0.476867 | final proposed structure |
+| NoAttention NoBuildNoEdge | C2+C3 | none | none | P2 | 0.912443 | 0.798136 | 0.641846 | 0.472587 | CBAM is useful |
+| BuildAuxOnly NoGuidance | C2+C3 | CBAM | build only | P2 | 0.913017 | 0.799605 | 0.643100 | 0.473948 | building auxiliary loss does not help |
+| EdgeAuxOnly NoGuidance | C2+C3 | CBAM | edge only | P2 | 0.913233 | 0.800425 | 0.645522 | 0.476584 | edge auxiliary loss is close but not better |
+| C2C3C4 NoBuildNoEdge | C2+C3+C4 | CBAM | none | P2 | 0.913702 | 0.799155 | 0.635600 | 0.465846 | adding C4 is not beneficial |
+| C3C4-P3 NoBuildNoEdge | C3+C4 | CBAM | none | P3 | 0.912735 | 0.798486 | 0.641321 | 0.472018 | P2 injection is preferable |
+| WarmStartOnly | none | none | none | none | 0.913121 | 0.800105 | 0.646851 | 0.478034 | training control, not proposed model |
+
+## 5. Current Technical Judgment
+
+The thesis should not use `WarmStartOnly` as the main final model because it does not contain the proposed BGADR structure.
 
 Recommended thesis line:
 
 ```text
 A2FPN-R34 baseline
 -> C2C3 early exploration
--> A2FPN-BGADR structure proposal
--> BGADR ablations / training controls
--> BGADR structure-preserving low-lr continuation as final candidate
+-> C2/C3 detail-enhancement structure with CBAM
+-> attention, auxiliary loss, feature-level, and injection-position ablations
+-> NoBuildNoEdge Full30 as the final validation-selected structural model
 ```
 
 This keeps the final model tied to the user's own structure rather than to simple baseline continuation.
 
-## 5. Next Step
+## 6. Next Step
 
 Run BGADR LR3e-6 Plus15 from the completed BGADR `best_buildmix.ckpt`:
 
@@ -80,6 +103,6 @@ Acceptance rules:
 | Result | Decision |
 |---|---|
 | mIoU6 >= 0.799400 | Structure-preserving continuation is useful |
-| mIoU6 near or above 0.801019 | Can replace WarmStartOnly Plus15 as final main model |
+| mIoU6 near or above 0.800105 | Can exceed the visible WarmStartOnly training control |
 | Building metrics improve while mIoU is similar | Use as building-detail enhancement evidence |
 | Worse than BGADR full | Stop and keep BGADR full as final structural result |
